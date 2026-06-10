@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-labelledby="bt bd">
+  <title id="bt">Key terms: REQUEST, ACK, and Relays</title>
+  <desc id="bd">Key terms banner for lesson 3.3.</desc>
+  <rect width="1200" height="400" fill="#ffffff"/>
+  <line x1="400" y1="0" x2="400" y2="400" stroke="#a5d6ff" stroke-width="3"/>
+  <line x1="800" y1="0" x2="800" y2="400" stroke="#a5d6ff" stroke-width="3"/>
+  <circle cx="200" cy="200" r="170" fill="#9f8fef" opacity="0.05"/><circle cx="600" cy="200" r="170" fill="#9f8fef" opacity="0.05"/><circle cx="1000" cy="200" r="170" fill="#9f8fef" opacity="0.05"/>
+  <g id="i-a"><rect x="150" y="120" width="100" height="40" rx="6" fill="#9f8fef" opacity="0.15" stroke="#30363d" stroke-width="4"/><polygon points="160,180 240,180 215,230 185,230" fill="#9f8fef" opacity="0.15" stroke="#30363d" stroke-width="4"/><line x1="200" y1="230" x2="200" y2="280" stroke="#30363d" stroke-width="5"/><polyline points="185,265 200,285 215,265" fill="none" stroke="#30363d" stroke-width="5"/></g>
+  <g id="i-b"><circle cx="600" cy="200" r="80" fill="#9f8fef" opacity="0.10" stroke="#30363d" stroke-width="5"/><line x1="600" y1="200" x2="650" y2="155" stroke="#30363d" stroke-width="5"/><circle cx="600" cy="200" r="10" fill="#30363d"/></g>
+  <g id="i-c"><path d="M1000,120 L1060,145 L1060,210 Q1060,260 1000,285 Q940,260 940,210 L940,145 Z" fill="#9f8fef" opacity="0.15" stroke="#30363d" stroke-width="4"/><polyline points="975,205 995,228 1030,180" fill="none" stroke="#30363d" stroke-width="6"/></g>
+  <!-- GRID PROTOCOL MANIFEST
+  template: BANNER (Template F) | canvas: 1200x400 | zones: [0..400,400..800,800..1200]
+  icon_centers: [200,600,1000] | text_elements: 0 | palette_colors: [#ffffff,#a5d6ff,#9f8fef,#30363d]
+  bounds_check: all within 0,0 to 1200,400 -->
+</svg>

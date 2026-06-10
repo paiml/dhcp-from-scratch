@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-labelledby="t d"><title id="t">DHCP from Scratch</title><desc id="d">Course hero banner.</desc>
+<defs><radialGradient id="g" cx="30%" cy="40%" r="80%"><stop offset="0%" stop-color="#1e2240"/><stop offset="100%" stop-color="#0e0e1a"/></radialGradient></defs>
+<rect width="1200" height="300" fill="url(#g)"/>
+<text x="80" y="150" font-family="Segoe UI, sans-serif" font-size="56" font-weight="700" fill="#f8fafc">DHCP from Scratch</text>
+<text x="82" y="200" font-family="Segoe UI, sans-serif" font-size="26" fill="#78dce8">DORA, the BOOTP wire format, and a DHCP client in Rust.</text>
+<line x1="80" y1="225" x2="520" y2="225" stroke="#ff9966" stroke-width="3"/>
+</svg>

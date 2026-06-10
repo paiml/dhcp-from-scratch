@@ -1,0 +1,36 @@
+version: 1.0.0
+target_crate: dhcpwire
+# Maps each contract equation to the Rust function that satisfies it.
+# status: implemented — the dhcpwire crate (../dhcpwire/) implements each function
+# and turns the contract's falsification tests into cargo tests.
+bindings:
+- contract: dhcpwire-v1.yaml
+  equation: header_codec
+  module_path: dhcpwire
+  function: "DhcpMessage::{to_bytes,parse}"
+  signature: "fn to_bytes(&self) -> Vec<u8>; fn parse(buf: &[u8]) -> Result<DhcpMessage, DhcpError>"
+  status: implemented
+- contract: dhcpwire-v1.yaml
+  equation: option_codec
+  module_path: dhcpwire
+  function: parse_options
+  signature: "fn parse_options(buf: &[u8]) -> Result<Vec<DhcpOption>, DhcpError>"
+  status: implemented
+- contract: dhcpwire-v1.yaml
+  equation: magic_cookie
+  module_path: dhcpwire
+  function: "DhcpMessage::parse"
+  signature: "validates buf[236..240] == MAGIC_COOKIE"
+  status: implemented
+- contract: dhcpwire-v1.yaml
+  equation: build_discover
+  module_path: dhcpwire
+  function: build_discover
+  signature: "fn build_discover(xid: u32, mac: [u8; 6]) -> DhcpMessage"
+  status: implemented
+- contract: dhcpwire-v1.yaml
+  equation: accessors
+  module_path: dhcpwire
+  function: "DhcpMessage::{message_type,requested_ip,server_id,lease_time}"
+  signature: "fn message_type(&self) -> Option<u8>; fn lease_time(&self) -> Option<u32>"
+  status: implemented

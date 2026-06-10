@@ -1,0 +1,109 @@
+metadata:
+  version: 1.0.0
+  description: "DHCP from Scratch — dhcpwire kernel: encode/decode DHCP messages (the fixed BOOTP header, the magic cookie, and bounds-checked options TLV) and build DISCOVER/REQUEST messages. Contract-first: written before the implementation. Option parsing is total against malformed/over-long length bytes."
+  references:
+  - "RFC 2131, Dynamic Host Configuration Protocol, IETF, 1997: https://www.rfc-editor.org/rfc/rfc2131"
+  - "RFC 2132, DHCP Options and BOOTP Vendor Extensions, IETF, 1997: https://www.rfc-editor.org/rfc/rfc2132"
+  - "RFC 951, Bootstrap Protocol (BOOTP), IETF, 1985: https://www.rfc-editor.org/rfc/rfc951"
+equations:
+  header_codec:
+    formula: "DhcpMessage::to_bytes(&self) -> Vec<u8>; DhcpMessage::parse(&[u8]) -> Result<DhcpMessage, DhcpError>"
+    domain: "The fixed BOOTP header (op..chaddr) plus the magic cookie"
+    invariants:
+    - "to_bytes output is at least MIN_LEN (240) bytes and ends the fixed area with the magic cookie"
+    - "DhcpMessage::parse(&m.to_bytes()) == m for messages this crate constructs (round-trip)"
+    - "parse returns Err(TooShort) on fewer than MIN_LEN bytes — never panics"
+    preconditions:
+    - "buf is any byte slice"
+    postconditions:
+    - "header fields (op, xid, yiaddr, chaddr, ...) are read at their fixed BOOTP offsets"
+  option_codec:
+    formula: "parse_options(buf: &[u8]) -> Result<Vec<DhcpOption>, DhcpError>"
+    domain: "The variable options area encoded as type-length-value triples"
+    invariants:
+    - "Total over arbitrary input — never panics or reads out of bounds"
+    - "PAD (0) bytes are skipped and END (255) stops parsing"
+    - "an option whose length byte overruns the buffer returns Err(TruncatedOption)"
+    - "well-formed options round-trip through to_bytes/parse"
+    preconditions:
+    - "buf is the options area following the magic cookie (any bytes)"
+    postconditions:
+    - "each returned option carries exactly its declared length of value bytes"
+  magic_cookie:
+    formula: "DhcpMessage::parse validates buf[236..240] == MAGIC_COOKIE"
+    domain: "The 0x63 0x82 0x53 0x63 cookie that marks a DHCP (vs plain BOOTP) message"
+    invariants:
+    - "parse returns Err(BadCookie) when the four cookie bytes are not present"
+    preconditions:
+    - "buf is at least MIN_LEN bytes"
+    postconditions:
+    - "a message that round-trips through to_bytes always carries the cookie"
+  build_discover:
+    formula: "build_discover(xid: u32, mac: [u8; 4..6]) -> DhcpMessage"
+    domain: "Construct a DHCPDISCOVER for a client with no address yet"
+    invariants:
+    - "parse(to_bytes(build_discover(xid, mac))) has op BOOTREQUEST, the same xid, mac in chaddr, and message_type DISCOVER"
+    - "the broadcast flag is set"
+    preconditions:
+    - "mac is the 6-byte client hardware address"
+    postconditions:
+    - "the message carries option 53 = DISCOVER"
+  accessors:
+    formula: "message_type / requested_ip / server_id / lease_time / yiaddr"
+    domain: "Typed reads of common options and header fields from a parsed message"
+    invariants:
+    - "a parsed OFFER yields message_type OFFER, the offered yiaddr, the server_id, and the lease_time"
+    - "an absent or wrong-length option yields None rather than a panic"
+    preconditions:
+    - "the message was produced by parse"
+    postconditions:
+    - "accessor results match the underlying option bytes"
+proof_obligations:
+- type: invariant
+  property: header round-trips and parses totally with a length and cookie check
+- type: invariant
+  property: option TLV parsing is total and bounds-checked
+- type: invariant
+  property: build_discover round-trips its key fields
+- type: invariant
+  property: accessors read options safely (None on absent/malformed)
+falsification_tests:
+- id: FALSIFY-DHCP-001
+  rule: header round-trip
+  prediction: DhcpMessage::parse(to_bytes(m)) equals m for a constructed message
+  if_fails: The BOOTP field layout or offsets are wrong
+- id: FALSIFY-DHCP-002
+  rule: options TLV totality
+  prediction: PAD/END are handled, an over-long option length returns TruncatedOption, and arbitrary bytes never panic
+  if_fails: A crafted options area can read out of bounds or crash the parser
+- id: FALSIFY-DHCP-003
+  rule: discover round-trip
+  prediction: parse(to_bytes(build_discover(xid, mac))) echoes op, xid, mac, and message type DISCOVER
+  if_fails: The builder and parser disagree
+- id: FALSIFY-DHCP-004
+  rule: offer parse
+  prediction: a realistic OFFER parses to its yiaddr, message type OFFER, server id, and lease time
+  if_fails: The parser cannot read a real server response
+kani_harnesses:
+- id: KANI-DHCP-001
+  obligation: header codec round-trip
+  bound: 16
+  strategy: bounded_int
+  solver: cadical
+- id: KANI-DHCP-002
+  obligation: parse_options totality on arbitrary bytes
+  bound: 24
+  strategy: bounded_int
+  solver: cadical
+- id: KANI-DHCP-003
+  obligation: parse totality (length + cookie + options) on arbitrary bytes
+  bound: 32
+  strategy: bounded_int
+  solver: cadical
+qa_gate:
+  id: F-DHCP-001
+  name: dhcpwire-v1 Contract
+  description: Quality gate for the DHCP from Scratch build-track dhcpwire kernel
+  checks:
+  - validation
+  - falsification

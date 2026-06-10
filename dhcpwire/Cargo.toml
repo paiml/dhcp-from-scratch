@@ -1,0 +1,11 @@
+[package]
+name = "dhcpwire"
+version = "0.1.0"
+edition = "2021"
+description = "Encode and decode DHCP messages on the wire (the fixed BOOTP header, the magic cookie, and bounds-checked options TLV) + DISCOVER/REQUEST builders — the capstone artifact for the 'DHCP from Scratch' course. Contract-governed by ../contracts/dhcpwire-v1.yaml."
+publish = false
+
+[lints.clippy]
+all = "deny"
+
+[dependencies]
